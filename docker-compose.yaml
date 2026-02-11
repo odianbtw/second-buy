@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres
+    container_name: secondbuy-postgres
+    environment:
+      POSTGRES_DB: secondbuy
+      POSTGRES_USER: secondbuy
+      POSTGRES_PASSWORD: secondbuy
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  redis:
+    image: redis
+    container_name: redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+
+
+volumes:
+  pgdata:
+  redis-data:

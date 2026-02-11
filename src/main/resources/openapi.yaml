@@ -1,0 +1,323 @@
+openapi: 3.1.0
+info:
+  title: Second Buy
+  description: No description yet.
+  version: 1.0.0
+servers:
+  - url: 'http'
+paths:
+
+  /v1/auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Register a new user account
+      operationId: registerV1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserAccountRequestV1'
+      responses:
+        201:
+          description: User account created successfully
+        400:
+          $ref: '#/components/responses/BadRequestResponseV1'
+        409:
+          $ref: '#/components/responses/ConflictResponseV1'
+        429:
+          $ref: '#/components/responses/TooManyRequestsResponseV1'
+  /v1/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Login into account via credentials
+      operationId: loginV1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequestV1'
+      responses:
+        200:
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponseV1'
+        400:
+          $ref: '#/components/responses/BadRequestResponseV1'
+        404:
+          $ref: '#/components/responses/NotFoundResponseV1'
+        429:
+          $ref: '#/components/responses/TooManyRequestsResponseV1'
+  /v1/auth/exchange:
+    get:
+      tags:
+        - Auth
+      summary: Get access token via exchange key
+      operationId: getTokenViaExchangeKeyV1
+      parameters:
+        - in: query
+          name: key
+          required: true
+          schema:
+            type: string
+            example: crf8KPVK3lHSjrEvjwN1IPO6j3A9AvzomBpyUXyWuBhtszFpBUDdlEi8XK02sJAz
+      responses:
+        200:
+          description: Successfully returned access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExchangeTokensResponseV1'
+        400:
+          $ref: '#/components/responses/BadRequestResponseV1'
+        404:
+          $ref: '#/components/responses/NotFoundResponseV1'
+        429:
+          $ref: '#/components/responses/TooManyRequestsResponseV1'
+
+  /v1/users/me:
+    get:
+      tags:
+        - Users
+      summary: Get info about authenticated user
+      operationId: getUserMeV1
+      responses:
+        200:
+          description: Successfully found authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetUserMeResponseV1'
+        401:
+          $ref: '#/components/responses/UnauthorizedResponseV1'
+        429:
+          $ref: '#/components/responses/TooManyRequestsResponseV1'
+    patch:
+      tags:
+        - Users
+      summary: Change authenticated user's info
+      operationId: patchChangeUserMeDataV1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeUserMeDataV1'
+      responses:
+        204:
+          description: Successfully changed user's data
+        400:
+          $ref: '#/components/responses/BadRequestResponseV1'
+        401:
+          $ref: '#/components/responses/UnauthorizedResponseV1'
+        409:
+          $ref: '#/components/responses/ConflictResponseV1'
+        429:
+          $ref: '#/components/responses/TooManyRequestsResponseV1'
+  /v1/users/me/password:
+    patch:
+      tags:
+        - Users
+      summary: Change authenticated user's password
+      operationId: patchChangeUserMePasswordV1
+      requestBody:
+       content:
+         application/json:
+           schema:
+             $ref: '#/components/schemas/ChangePasswordRequestV1'
+      responses:
+        204:
+          description: Successfully changed password
+        400:
+          $ref: '#/components/responses/BadRequestResponseV1'
+        401:
+          $ref: '#/components/responses/UnauthorizedResponseV1'
+        429:
+          $ref: '#/components/responses/TooManyRequestsResponseV1'
+
+components:
+  schemas:
+    ChangeUserMeDataV1:
+      type: object
+      required:
+        - username
+        - email
+        - avatarUrl
+      properties:
+        username:
+          type: string
+          example: jack
+          minLength: 5
+          maxLength: 20
+        email:
+          type: string
+          format: email
+          example: jack@gmail.com
+        avatarUrl:
+          type: string
+          format: url
+          nullable: true
+          example: https://some.storage/avatars/avatar.jpg
+
+    ChangePasswordRequestV1:
+      type: object
+      required:
+        - oldPassword
+        - newPassword
+      properties:
+        oldPassword:
+          type: string
+          format: password
+          example: s0m3passw0rd_
+        newPassword:
+          type: string
+          format: password
+          example: s0m3passw0rd_
+          minLength: 8
+          maxLength: 64
+    OAuthLoginResponseV1:
+      type: object
+      properties:
+        url:
+          type: string
+          format: url
+          example: https://accounts.google.com/o/oauth2/v2/auth?client_id=...&redirect_uri=https://api.yourapp.com/auth/oauth/google/callback&response_type=code&scope=openid email profile&state=abc123
+    LoginResponseV1:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30
+        refreshToken:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30
+    ExchangeTokensResponseV1:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30
+        refreshToken:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30
+
+    LoginRequestV1:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          description: Username
+          example: username
+          minLength: 5
+          maxLength: 20
+        password:
+          type: string
+          format: password
+          example: somePassw0rd_
+          minLength: 8
+          maxLength: 64
+    CreateUserAccountRequestV1:
+      type: object
+      required:
+        - username
+        - email
+        - password
+      properties:
+        username:
+          type: string
+          example: username
+          minLength: 5
+          maxLength: 20
+        email:
+          type: string
+          format: email
+          example: jack@gmail.com
+        password:
+          type: string
+          format: password
+          example: somePassw0rd_
+          minLength: 8
+          maxLength: 64
+    GetUserMeResponseV1:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 7e7f7438-296e-4b10-b8b9-1a3f336f3f0c
+        username:
+          type: string
+          example: jack
+        usernameLastChangedAt:
+          type: string
+          format: date-time
+          example: 2025-10-02T14:30:00Z
+          nullable: true
+        email:
+          type: string
+          format: email
+          example: jack@gmail.com
+        status:
+          type: string
+          example: VERIFIED
+          enum: [VERIFIED, PENDING_VERIFICATION, BANNED]
+        lastLoginAt:
+          type: string
+          format: date-time
+          example: 2025-10-02T14:30:00Z
+        avatarUrl:
+          type: string
+          format: url
+          nullable: true
+          example: https://some.storage/avatars/avatar.jpg
+
+    DefaultErrorResponseV1:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 500
+        message:
+          type: string
+          example: Something went wrong
+        timestamp:
+          type: string
+          format: date-time
+          example: 2025-10-02T14:30:00Z
+
+  responses:
+    ConflictResponseV1:
+      description: Some conflict occurred on the server. (Name already taken and etc.)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DefaultErrorResponseV1'
+    BadRequestResponseV1:
+      description: Request has validation errors
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DefaultErrorResponseV1'
+    UnauthorizedResponseV1:
+      description: Couldn't authenticate request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DefaultErrorResponseV1'
+    TooManyRequestsResponseV1:
+      description: Too many requests.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DefaultErrorResponseV1'
+    NotFoundResponseV1:
+      description: Something were not found on sever
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DefaultErrorResponseV1'
