@@ -116,6 +116,19 @@ paths:
           $ref: '#/components/responses/ConflictResponseV1'
         429:
           $ref: '#/components/responses/TooManyRequestsResponseV1'
+  /v1/users/me/verify:
+    post:
+      tags:
+        - Users
+      summary: Recreate and resend to email verification token
+      operationId: postUserMeVerifyV1
+      responses:
+        204:
+          description: Successfully recreated and resent token
+        401:
+          $ref: '#/components/responses/UnauthorizedResponseV1'
+        429:
+          $ref: '#/components/responses/TooManyRequestsResponseV1'
   /v1/users/me/password:
     patch:
       tags:
@@ -123,10 +136,10 @@ paths:
       summary: Change authenticated user's password
       operationId: patchChangeUserMePasswordV1
       requestBody:
-       content:
-         application/json:
-           schema:
-             $ref: '#/components/schemas/ChangePasswordRequestV1'
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequestV1'
       responses:
         204:
           description: Successfully changed password
@@ -136,6 +149,30 @@ paths:
           $ref: '#/components/responses/UnauthorizedResponseV1'
         429:
           $ref: '#/components/responses/TooManyRequestsResponseV1'
+  /v1/users/verify:
+    get:
+      tags:
+        - Users
+      summary: Verify user account via token
+      operationId: getVerifyUserAccountV1
+      parameters:
+        - in: query
+          name: key
+          required: true
+          schema:
+            type: string
+            example: crf8KPVK3lHSjrEvjwN1IPO6j3A9AvzomBpyUXyWuBhtszFpBUDdlEi8XK02sJAz
+      responses:
+        200:
+          description: Account was successfully verified
+        400:
+          $ref: '#/components/responses/BadRequestResponseV1'
+        404:
+          $ref: '#/components/responses/NotFoundResponseV1'
+        429:
+          $ref: '#/components/responses/TooManyRequestsResponseV1'
+
+
 
 components:
   schemas:

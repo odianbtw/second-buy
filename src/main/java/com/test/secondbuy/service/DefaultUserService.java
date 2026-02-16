@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.Optional;
+import java.util.UUID;
 
 @Component
 @Transactional
@@ -33,7 +34,12 @@ public class DefaultUserService implements UserService {
 
     @Override
     public UserAccount findUserMe(UserAccount me) {
-        return userRepository.findById(me.getId())
+        return findById(me.getId());
+    }
+
+    @Override
+    public UserAccount findById(UUID id) {
+        return userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Cannot find user with provided id."));
     }
 

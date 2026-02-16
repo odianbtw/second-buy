@@ -2,6 +2,7 @@ package com.test.secondbuy.controller;
 
 
 import com.test.secondbuy.dto.DefaultErrorResponseV1;
+import com.test.secondbuy.exception.BadRequestException;
 import com.test.secondbuy.exception.DataConflictException;
 import com.test.secondbuy.exception.NotFoundException;
 import com.test.secondbuy.exception.UnauthorizedAccessException;
@@ -62,6 +63,20 @@ public class ExceptionHandlingController {
         response.setTimestamp(OffsetDateTime.now(clock));
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
+                .body(response);
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    private ResponseEntity<DefaultErrorResponseV1> unauthorizedException(
+            BadRequestException ex
+    ) {
+        log.error(ex.getMessage(), ex);
+        final var response = new DefaultErrorResponseV1();
+        response.setMessage(ex.getMessage());
+        response.setStatusCode(400);
+        response.setTimestamp(OffsetDateTime.now(clock));
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
                 .body(response);
     }
 

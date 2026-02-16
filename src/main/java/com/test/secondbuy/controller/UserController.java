@@ -6,6 +6,7 @@ import com.test.secondbuy.dto.GetUserMeResponseV1;
 import com.test.secondbuy.mapper.UserMapper;
 import com.test.secondbuy.service.PasswordService;
 import com.test.secondbuy.service.UserService;
+import com.test.secondbuy.service.VerificationService;
 import com.test.secondbuy.util.AuthenticationHelper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,7 @@ public class UserController implements UsersApi{
     private final PasswordService passwordService;
     private final UserMapper userMapper;
     private final AuthenticationHelper authenticationHelper;
+    private final VerificationService verificationService;
 
     @Override
     public ResponseEntity<GetUserMeResponseV1> getUserMeV1() {
@@ -49,6 +51,19 @@ public class UserController implements UsersApi{
         authenticatedUser.setEmail(changeUserMeDataV1.getEmail());
         authenticatedUser.setAvatarUrl(changeUserMeDataV1.getAvatarUrl());
         userService.update(authenticatedUser);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @Override
+    public ResponseEntity<Void> getVerifyUserAccountV1(String key) {
+        verificationService.verifyAccount(key);
+        return ResponseEntity.ok().build();
+    }
+
+    @Override
+    public ResponseEntity<Void> postUserMeVerifyV1() {
+        final var authenticated = authenticationHelper.getCurrentUser();
+        verificationService.createUserAccountVerificationToken(authenticated);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

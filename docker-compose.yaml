@@ -6,8 +6,8 @@ services:
     container_name: secondbuy-postgres
     environment:
       POSTGRES_DB: secondbuy
-      POSTGRES_USER: secondbuy
-      POSTGRES_PASSWORD: secondbuy
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
